@@ -114,10 +114,6 @@ const BlipIcons = [
 ];
 
 export function getHudColor(index) {
-	if (index < 0 || index > 0xffffffff) {
-		return false;
-	}
-
 	if (index in HudColors) {
 		const rgb = HudColors[index],
 			match = rgb.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
@@ -130,16 +126,9 @@ export function getHudColor(index) {
 				a: 255,
 			};
 		}
-
-		return false;
 	}
 
-	return {
-		r: index >> 24,
-		g: (index >> 16) & 0xff,
-		b: (index >> 8) & 0xff,
-		a: index & 0xff,
-	};
+	return false;
 }
 
 export function getBlipIcon(index) {

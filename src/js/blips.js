@@ -21,8 +21,20 @@ function updateHash() {
 }
 
 function updateCode(index, color) {
-	if (codeOutput) {
-		codeOutput.textContent = `SetBlipSprite(blip, ${index})\nSetBlipColour(blip, ${color})`;
+	if (codeOutput && document.activeElement !== codeOutput) {
+		codeOutput.value = `{\n    spriteId = ${index},\n    color = ${color}\n}`;
+	}
+}
+
+function setActive(type, index) {
+	const elements = type === "blip" ? blips : colors;
+
+	unselectAll(elements);
+
+	const el = document.querySelector(`.${type}[data-index="${index}"]`);
+
+	if (el) {
+		el.classList.add("active");
 	}
 }
 
@@ -115,9 +127,7 @@ blips.forEach(el => {
 
 		renderBlipIcon(blipIndex, colorIndex);
 
-		unselectAll(blips);
-
-		el.classList.add("active");
+		setActive("blip", blipIndex);
 	});
 });
 
@@ -129,9 +139,7 @@ colors.forEach(el => {
 
 		renderBlipIcon(blipIndex, colorIndex);
 
-		unselectAll(colors);
-
-		el.classList.add("active");
+		setActive("color", colorIndex);
 	});
 });
 
@@ -142,15 +150,77 @@ backgrounds.forEach((el, index) => {
 });
 
 if (copyBtn) {
-    const originalIcon = copyBtn.innerHTML;
+	const originalIcon = copyBtn.innerHTML;
+
 	copyBtn.addEventListener("click", () => {
 		if (codeOutput) {
-			navigator.clipboard.writeText(codeOutput.textContent).then(() => {
+			navigator.clipboard.writeText(codeOutput.value).then(() => {
 				copyBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M10.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425a.267.267 0 0 1 .02-.022z"/></svg>`;
+
 				setTimeout(() => {
 					copyBtn.innerHTML = originalIcon;
 				}, 1000);
 			});
+		}
+	});
+}
+
+if (codeOutput) {
+	codeOutput.addEventListener("input", () => {
+		const text = codeOutput.value,
+			codeBlock = codeOutput.parentElement;
+
+		const spriteMatch = text.match(/spriteId\s*=\s*(\d+)/),
+			colorMatch = text.match(/color\s*=\s*(\d+)/),
+			fullMatch = text.match(/^\s*\{\s*spriteId\s*=\s*\d+\s*,\s*color\s*=\s*\d+\s*\}\s*$/);
+
+		let updated = false,
+			valid = true;
+
+		if (!fullMatch) {
+			valid = false;
+		}
+
+		if (spriteMatch) {
+			const newSprite = parseInt(spriteMatch[1], 10);
+
+			if (!getBlipIcon(newSprite)) {
+				valid = false;
+			} else if (newSprite !== blipIndex) {
+				blipIndex = newSprite;
+
+				setActive("blip", blipIndex);
+
+				updated = true;
+			}
+		} else {
+			valid = false;
+		}
+
+		if (colorMatch) {
+			const newColor = parseInt(colorMatch[1], 10);
+
+			if (!getHudColor(newColor)) {
+				valid = false;
+			} else if (newColor !== colorIndex) {
+				colorIndex = newColor;
+
+				setActive("color", colorIndex);
+
+				updated = true;
+			}
+		} else {
+			valid = false;
+		}
+
+		if (valid) {
+			codeBlock.classList.remove("error");
+		} else {
+			codeBlock.classList.add("error");
+		}
+
+		if (updated && valid) {
+			renderBlipIcon(blipIndex, colorIndex);
 		}
 	});
 }
@@ -161,8 +231,8 @@ if (hash && hash.length >= 2) {
 	blipIndex = parseInt(hash[0], 10);
 	colorIndex = parseInt(hash[1], 10);
 
-	document.querySelector(`.blip[data-index="${blipIndex}"]`).classList.add("active");
-	document.querySelector(`.color[data-index="${colorIndex}"]`).classList.add("active");
+	setActive("blip", blipIndex);
+	setActive("color", colorIndex);
 
 	if (hash.length >= 3) {
 		const bg = Math.min(Math.max(parseInt(hash[2], 10), 0), 3);
@@ -170,8 +240,8 @@ if (hash && hash.length >= 2) {
 		setBackground(bg);
 	}
 } else {
-	document.querySelector(`.blip[data-index="0"]`).classList.add("active");
-	document.querySelector(`.color[data-index="0"]`).classList.add("active");
+	setActive("blip", 0);
+	setActive("color", 0);
 }
 
 renderBlipIcon(blipIndex, colorIndex);
