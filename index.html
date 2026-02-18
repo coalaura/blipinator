@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <title>Blip Colors</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="blip.css?t=1729022181" />
+    </head>
+    <body>
+        <div id="page">
+            <h1>The Blipinator</h1>
+
+            <div class="container">
+                <div class="blips"></div>
+
+                <div class="blip-container">
+                    <img src="background.png" class="background active idx0" />
+                    <img src="background_road.png" class="background idx1" />
+                    <img src="background_atl.png" class="background idx2" />
+                    <img src="background_sat.png" class="background idx3" />
+
+                    <img id="blip" class="hidden" />
+                </div>
+
+                <div class="colors"></div>
+            </div>
+        </div>
+
+        <script src="colors.js"></script>
+        <script src="blip.js?t=1729022181"></script>
+    </body>
+</html>
